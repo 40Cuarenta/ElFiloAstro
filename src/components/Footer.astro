@@ -1,0 +1,410 @@
+---
+// ============================================================
+// 📚 CONCEPTO: new Date() EN EL FRONTMATTER
+//
+// El frontmatter es TypeScript ejecutado en BUILD TIME.
+// Eso significa que puedes usar cualquier API de JavaScript:
+// Date, Math, fetch, etc.
+//
+// new Date().getFullYear() devuelve el año actual como número.
+// Si el sitio se compila en 2026 → año = 2026
+// Si se compila en 2027 → año = 2027
+// Automático. Sin tocar el código.
+// ============================================================
+const año = new Date().getFullYear();
+
+// ============================================================
+// 📚 CONCEPTO: DATOS ESTRUCTURADOS PARA NAVEGACIÓN
+//
+// En lugar de hardcodear los links en el HTML, los definimos
+// como datos tipados. Así es más fácil agregar/quitar links.
+// ============================================================
+interface LinkNav {
+  label: string;
+  href: string;
+}
+
+interface SeccionLinks {
+  titulo: string;
+  links: LinkNav[];
+}
+
+const columnas: SeccionLinks[] = [
+  {
+    titulo: "Navegación",
+    links: [
+      { label: "Inicio",    href: "#inicio"    },
+      { label: "Servicios", href: "#servicios" },
+      { label: "Precios",   href: "#precios"   },
+      { label: "Contacto",  href: "#contacto"  },
+    ],
+  },
+  {
+    titulo: "Servicios",
+    links: [
+      { label: "Corte Clásico",        href: "#servicios" },
+      { label: "Corte + Barba",        href: "#servicios" },
+      { label: "Afeitado con Navaja",  href: "#servicios" },
+      { label: "Tratamiento Capilar",  href: "#servicios" },
+    ],
+  },
+];
+
+// Redes sociales — con SVG inline para no depender de librerías
+interface RedSocial {
+  nombre: string;
+  href: string;
+  svg: string; // El path del SVG como string (forma compacta)
+}
+
+const redes: RedSocial[] = [
+  {
+    nombre: "Instagram",
+    href: "https://instagram.com",
+    svg: `<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>`,
+  },
+  {
+    nombre: "Facebook",
+    href: "https://facebook.com",
+    svg: `<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>`,
+  },
+  {
+    nombre: "WhatsApp",
+    href: "https://wa.me/5935512345678",
+    svg: `<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>`,
+  },
+];
+---
+
+<!--
+  📚 CONCEPTO: SEMÁNTICA HTML — <footer>
+  
+  HTML5 tiene elementos semánticos que le dicen al navegador
+  (y a los bots de Google) QUÉ TIPO de contenido es cada sección:
+  
+  <header>  → cabecera de la página o sección
+  <nav>     → navegación (ya lo usamos en Navbar)
+  <main>    → contenido principal de la página
+  <section> → sección temática del contenido
+  <article> → contenido independiente (post, tarjeta)
+  <footer>  → pie de página
+  
+  Usar <div> para todo funciona visualmente, pero:
+  1. Google penaliza la falta de semántica en SEO
+  2. Los lectores de pantalla no pueden navegar correctamente
+  3. El código es más difícil de mantener
+  
+  Regla práctica: Si puedes usar un elemento semántico, úsalo.
+-->
+<footer class="footer">
+
+  <!-- Línea decorativa superior -->
+  <div class="footer-top-line"></div>
+
+  <div class="footer-container">
+
+    <!-- Columna de marca (izquierda) -->
+    <div class="footer-marca">
+
+      <!-- Logo replicado del Navbar -->
+      <a href="#inicio" class="footer-logo">
+        <span class="logo-icono">✂</span>
+        <span class="logo-texto">El <strong>Filo</strong></span>
+      </a>
+
+      <p class="footer-tagline">
+        El arte del corte perfecto.<br/>
+        Tu barbería de confianza desde 2010.
+      </p>
+
+      <!-- Redes sociales -->
+      <!--
+        📚 CONCEPTO: set:html — INSERTAR HTML COMO STRING
+        
+        Normalmente Astro escapa el HTML por seguridad
+        (convierte < en &lt; para evitar XSS).
+        
+        set:html={variable} le dice a Astro:
+        "confío en este string, renderízalo como HTML real".
+        
+        Úsalo SOLO con strings que TÚ controlas (no con datos del usuario).
+        En este caso los SVGs los escribimos nosotros, así que es seguro.
+      -->
+      <div class="redes-sociales">
+        {redes.map((red) => (
+          <a
+            href={red.href}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="red-link"
+            aria-label={red.nombre}
+            title={red.nombre}
+          >
+            <span set:html={red.svg} />
+          </a>
+        ))}
+      </div>
+    </div>
+
+    <!-- Columnas de links -->
+    <!--
+      📚 CONCEPTO: .map() ANIDADO
+      
+      columnas.map() genera cada columna.
+      Dentro de cada columna, columna.links.map() genera cada link.
+      Esto es .map() dentro de .map() — perfectamente válido
+      cuando los datos tienen estructura anidada.
+    -->
+    {columnas.map((columna) => (
+      <div class="footer-columna">
+        <h4 class="footer-col-titulo">{columna.titulo}</h4>
+        <ul class="footer-links">
+          {columna.links.map((link) => (
+            <li>
+              <a href={link.href} class="footer-link">{link.label}</a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    ))}
+
+    <!-- Columna de contacto rápido -->
+    <div class="footer-columna">
+      <h4 class="footer-col-titulo">Contacto</h4>
+      <ul class="footer-links footer-contacto">
+        <li class="contacto-item">
+          <span>📍</span>
+          <span>Av. Principal 123, Col. Centro</span>
+        </li>
+        <li class="contacto-item">
+          <span>📱</span>
+          <a href="tel:+5935512345678" class="footer-link">+593 55 1234 5678</a>
+        </li>
+        <li class="contacto-item">
+          <span>✉</span>
+          <a href="mailto:contacto@elfilo.ec" class="footer-link">contacto@elfilo.ec</a>
+        </li>
+      </ul>
+    </div>
+
+  </div>
+
+  <!-- Barra inferior con copyright -->
+  <div class="footer-bottom">
+    <div class="footer-bottom-inner">
+
+      <!--
+        📚 CONCEPTO: INTERPOLACIÓN DE NÚMERO CON new Date()
+        
+        {año} imprime el número que calculamos en el frontmatter.
+        Si el sitio se rebuild el año siguiente, ya viene el año nuevo.
+        No hay que editar este archivo manualmente nunca.
+      -->
+      <p class="copyright">
+        © {año} Barbería El Filo. Todos los derechos reservados.
+      </p>
+
+      <a href="#inicio" class="volver-arriba">Volver arriba ↑</a>
+
+    </div>
+  </div>
+
+</footer>
+
+<style>
+  /*
+   * 📚 CONCEPTO: SEPARACIÓN VISUAL CON BORDER-TOP
+   * Un borde de 1px sutil es más elegante que una sombra
+   * para separar el footer del contenido. Menos es más.
+   */
+  .footer {
+    border-top: 1px solid rgba(255, 255, 255, 0.06);
+    margin-top: 2rem;
+  }
+
+  /* Línea dorada delgada en la parte más alta del footer */
+  .footer-top-line {
+    height: 1px;
+    background-color: var(--color-dorado);
+    opacity: 0.25;
+  }
+
+  /* Contenedor principal del footer — 4 columnas */
+  .footer-container {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 4rem 1.5rem 3rem;
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr 1fr;
+    gap: 3rem;
+  }
+
+  /* ============================================================
+   * COLUMNA DE MARCA
+   * ============================================================ */
+  .footer-marca {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+  }
+
+  .footer-logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    text-decoration: none;
+    color: #ffffff;
+    font-family: var(--fuente-titulo);
+    font-size: 1.3rem;
+    letter-spacing: 0.05em;
+  }
+
+  .logo-icono {
+    color: var(--color-dorado);
+  }
+
+  .logo-texto strong {
+    color: var(--color-dorado);
+  }
+
+  .footer-tagline {
+    font-size: 0.85rem;
+    color: #999999;
+    line-height: 1.65;
+  }
+
+  /* Íconos de redes sociales */
+  .redes-sociales {
+    display: flex;
+    gap: 0.5rem;
+    margin-top: 0.25rem;
+  }
+
+  .red-link {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 0.375rem;
+    color: #888888;
+    text-decoration: none;
+    transition: border-color 0.2s ease, color 0.2s ease;
+  }
+
+  .red-link:hover {
+    border-color: rgba(201, 168, 76, 0.4);
+    color: var(--color-dorado);
+  }
+
+  /* ============================================================
+   * COLUMNAS DE LINKS
+   * ============================================================ */
+  .footer-columna {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .footer-col-titulo {
+    font-family: var(--fuente-titulo);
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #777777;
+  }
+
+  .footer-links {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+  }
+
+  .footer-link {
+    font-size: 0.85rem;
+    color: #aaaaaa;
+    text-decoration: none;
+    transition: color 0.2s ease;
+  }
+
+  .footer-link:hover {
+    color: #ffffff;
+  }
+
+  /* Columna de contacto con íconos */
+  .contacto-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.6rem;
+    font-size: 0.82rem;
+    color: #aaaaaa;
+    line-height: 1.5;
+  }
+
+  .contacto-item span:first-child {
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  /* ============================================================
+   * BARRA DE COPYRIGHT
+   * ============================================================ */
+  .footer-bottom {
+    border-top: 1px solid rgba(255, 255, 255, 0.04);
+  }
+
+  .footer-bottom-inner {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 1.25rem 1.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+
+  .copyright {
+    font-size: 0.75rem;
+    color: #666666;
+  }
+
+  .volver-arriba {
+    font-size: 0.75rem;
+    color: #666666;
+    text-decoration: none;
+    transition: color 0.2s ease;
+  }
+
+  .volver-arriba:hover {
+    color: #aaaaaa;
+  }
+
+  /* ============================================================
+   * RESPONSIVE
+   * ============================================================ */
+  @media (max-width: 900px) {
+    .footer-container {
+      grid-template-columns: 1fr 1fr;
+      gap: 2rem;
+    }
+
+    .footer-marca {
+      grid-column: 1 / -1; /* Ocupa el ancho completo */
+    }
+  }
+
+  @media (max-width: 560px) {
+    .footer-container {
+      grid-template-columns: 1fr;
+    }
+
+    .footer-bottom-inner {
+      flex-direction: column;
+      text-align: center;
+    }
+  }
+</style>

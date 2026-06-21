@@ -1,0 +1,361 @@
+---
+// ============================================================
+// 📚 CONCEPTO: INTERFACE DE TYPESCRIPT
+//
+// Una interface define la "forma" (shape) que debe tener un objeto.
+// Es como un contrato: "todo objeto de tipo Servicio DEBE tener
+// estas propiedades con estos tipos exactos".
+//
+// Si creas un objeto sin 'nombre' o con 'precio' como string,
+// TypeScript marca error ANTES de compilar. Eso salva vidas
+// en proyectos con muchos datos o en equipo.
+// ============================================================
+
+interface Servicio {
+  icono: string;          // Emoji o SVG como string
+  nombre: string;
+  descripcion: string;
+  precio: number;         // En pesos/moneda local
+  duracion: string;       // Ej: "45 min"
+  destacado?: boolean;    // ? = opcional. Si no viene, es undefined (falsy)
+}
+
+// ============================================================
+// 📚 CONCEPTO: ARRAY TIPADO
+//
+// Servicio[] significa "un array donde CADA elemento debe
+// cumplir con la interface Servicio".
+// Si escribes { nombre: 123 } TypeScript te dice: error,
+// nombre debe ser string, no number.
+// ============================================================
+const servicios: Servicio[] = [
+  {
+    icono: "✂",
+    nombre: "Corte Clásico",
+    descripcion: "Corte tradicional con tijera y navaja. Incluye lavado y peinado final.",
+    precio: 5,
+    duracion: "45 min",
+  },
+  {
+    icono: "⚡",
+    nombre: "Corte + Barba",
+    descripcion: "Servicio completo: corte de cabello y perfilado profesional de barba.",
+    precio: 10,
+    duracion: "60 min",
+    destacado: true, // ← Este es el "más popular", lo resaltamos visualmente
+  },
+  {
+    icono: "◈",
+    nombre: "Afeitado con Navaja",
+    descripcion: "Afeitado clásico con toalla caliente, crema premium y navaja.",
+    precio: 7.5,
+    duracion: "30 min",
+  },
+  {
+    icono: "▲",
+    nombre: "Diseño de Barba",
+    descripcion: "Perfilado, arreglo y diseño personalizado de barba y bigote.",
+    precio: 12,
+    duracion: "25 min",
+  },
+  {
+    icono: "◉",
+    nombre: "Corte Infantil",
+    descripcion: "Corte especializado para niños hasta 12 años. Con paciencia y cuidado.",
+    precio: 4.5,
+    duracion: "30 min",
+  },
+  {
+    icono: "✦",
+    nombre: "Tratamiento Capilar",
+    descripcion: "Hidratación profunda, masaje en cuero cabelludo y secado con estilo.",
+    precio: 25,
+    duracion: "50 min",
+  },
+];
+---
+
+<!--
+  La sección completa de servicios.
+  id="servicios" → el href="#servicios" de la navbar llega aquí.
+-->
+<section class="servicios" id="servicios">
+
+  <!-- Encabezado de la sección -->
+  <div class="seccion-header">
+    <span class="seccion-label">Lo que hacemos</span>
+    <h2 class="seccion-titulo">Nuestros Servicios</h2>
+    <p class="seccion-subtitulo">
+      Cada servicio es ejecutado por barberos certificados con años de experiencia.
+    </p>
+  </div>
+
+  <!--
+    📚 CONCEPTO: .map() EN EL TEMPLATE
+    
+    servicios.map((servicio) => (...)) recorre el array
+    y por cada elemento devuelve un bloque de JSX/HTML.
+    
+    Astro entiende esto dentro de llaves {}.
+    El resultado: 6 tarjetas generadas automáticamente
+    desde los datos de arriba.
+    
+    Si agregas un 7mo objeto al array de datos,
+    aparece una 7ma tarjeta SIN tocar el HTML. Ese es el poder.
+  -->
+  <div class="servicios-grid">
+    {servicios.map((servicio) => (
+      <!--
+        📚 CONCEPTO: class:list — Clases Condicionales
+        
+        class:list permite aplicar clases condicionalmente.
+        { 'servicio-destacado': servicio.destacado } significa:
+        "agrega la clase 'servicio-destacado' SOLO SI servicio.destacado es true"
+        
+        Es más limpio que concatenar strings con template literals.
+      -->
+      <article
+        class="servicio-card"
+        class:list={[{ 'servicio-destacado': servicio.destacado }]}
+      >
+        {/* Badge "Popular" — solo aparece si destacado === true */}
+        {servicio.destacado && (
+          <div class="badge-popular">Más popular</div>
+        )}
+
+        <div class="card-icono">{servicio.icono}</div>
+
+        <div class="card-body">
+          <h3 class="card-nombre">{servicio.nombre}</h3>
+          <p class="card-descripcion">{servicio.descripcion}</p>
+        </div>
+
+        <div class="card-footer">
+          <div class="card-meta">
+            <span class="card-duracion">
+              <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
+              </svg>
+              {servicio.duracion}
+            </span>
+          </div>
+          <span class="card-precio">${servicio.precio}</span>
+        </div>
+
+      </article>
+    ))}
+  </div>
+
+  <!-- CTA al final de la sección -->
+  <div class="servicios-cta">
+    <p class="cta-texto">¿No encuentras lo que buscas? Contáctanos.</p>
+    <a href="#contacto" class="btn-outline">Hablar con un barbero</a>
+  </div>
+
+</section>
+
+<style>
+  /* ============================================================
+   * SECCIÓN: Estructura y espaciado base
+   * ============================================================ */
+  .servicios {
+    padding: 6rem 1.5rem;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  /* ============================================================
+   * ENCABEZADO DE SECCIÓN — Patrón reutilizable
+   * Label pequeño → Título grande → Subtítulo descriptivo
+   * Este mismo patrón lo usaremos en Galería, Precios y Contacto.
+   * ============================================================ */
+  .seccion-header {
+    text-align: center;
+    margin-bottom: 3.5rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  /* Etiqueta pequeña sobre el título — da contexto */
+  .seccion-label {
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--color-dorado);
+  }
+
+  .seccion-titulo {
+    font-family: var(--fuente-titulo);
+    font-size: clamp(2rem, 4vw, 3rem);
+    font-weight: 900;
+    color: #ffffff;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+  }
+
+  .seccion-subtitulo {
+    color: #666666;
+    font-size: 1rem;
+    max-width: 480px;
+    line-height: 1.65;
+  }
+
+  /* ============================================================
+   * GRID DE TARJETAS
+   *
+   * 📚 CONCEPTO: CSS Grid con auto-fill
+   * repeat(auto-fill, minmax(300px, 1fr)) significa:
+   * "Crea tantas columnas como quepan, donde cada columna
+   *  tiene mínimo 300px y máximo 1fr (1 fracción del espacio)"
+   *
+   * Esto hace que el grid sea AUTOMÁTICAMENTE responsivo:
+   * - En desktop: 3 columnas
+   * - En tablet:  2 columnas
+   * - En móvil:   1 columna
+   * Sin una sola @media query.
+   * ============================================================ */
+  .servicios-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 1.25rem;
+  }
+
+  /* ============================================================
+   * TARJETA DE SERVICIO
+   * ============================================================ */
+  .servicio-card {
+    position: relative;
+    background-color: #111111;           /* Gris muy oscuro — una capa sobre el negro */
+    border: 1px solid rgba(255,255,255,0.07);
+    border-radius: 0.75rem;
+    padding: 1.75rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    transition: border-color 0.25s ease, transform 0.25s ease;
+    overflow: hidden;
+  }
+
+  .servicio-card:hover {
+    border-color: rgba(201, 168, 76, 0.3);
+    transform: translateY(-3px);
+  }
+
+  /* Tarjeta destacada — borde dorado visible desde el inicio */
+  .servicio-destacado {
+    border-color: rgba(201, 168, 76, 0.4);
+    background-color: #121108; /* Tono muy sutil, casi imperceptible */
+  }
+
+  /* Badge "Más popular" */
+  .badge-popular {
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+    background-color: var(--color-dorado);
+    color: #0a0a0a;
+    font-size: 0.65rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 0.2rem 0.6rem;
+    border-radius: 2rem;
+  }
+
+  /* Ícono grande */
+  .card-icono {
+    font-size: 1.5rem;
+    color: var(--color-dorado);
+    line-height: 1;
+  }
+
+  /* Cuerpo de la tarjeta */
+  .card-body {
+    flex: 1; /* Ocupa el espacio disponible → empuja el footer hacia abajo */
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .card-nombre {
+    font-family: var(--fuente-titulo);
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: #ffffff;
+    letter-spacing: -0.01em;
+  }
+
+  .card-descripcion {
+    font-size: 0.875rem;
+    color: #666666;
+    line-height: 1.6;
+  }
+
+  /* Footer de la tarjeta: duración a la izq, precio a la der */
+  .card-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: 0.875rem;
+    border-top: 1px solid rgba(255,255,255,0.06);
+  }
+
+  .card-meta {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .card-duracion {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-size: 0.78rem;
+    color: #555555;
+  }
+
+  .card-precio {
+    font-family: var(--fuente-titulo);
+    font-weight: 900;
+    font-size: 1.3rem;
+    color: var(--color-dorado);
+    letter-spacing: -0.02em;
+  }
+
+  /* CTA inferior */
+  .servicios-cta {
+    margin-top: 3rem;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .cta-texto {
+    color: #888888;
+    font-size: 0.9rem;
+  }
+
+  .btn-outline {
+    display: inline-flex;
+    align-items: center;
+    color: #ffffff;
+    text-decoration: none;
+    font-size: 0.9rem;
+    font-weight: 500;
+    padding: 0.75rem 1.5rem;
+    border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 0.375rem;
+    transition: border-color 0.2s ease, color 0.2s ease;
+    letter-spacing: 0.01em;
+  }
+
+  .btn-outline:hover {
+    border-color: rgba(201, 168, 76, 0.5);
+    color: var(--color-dorado);
+  }
+</style>

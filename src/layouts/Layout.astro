@@ -1,0 +1,119 @@
+---
+// ============================================================
+// 📚 CONCEPTO: FRONTMATTER (las líneas entre --- y ---)
+//
+// Todo lo que escribes aquí es TypeScript/JavaScript puro.
+// Se ejecuta en el SERVIDOR (o al compilar), NUNCA en el navegador.
+// Aquí es donde:
+//   - Importas otros componentes
+//   - Recibes props (datos que te pasan desde afuera)
+//   - Haces lógica antes de renderizar el HTML
+// ============================================================
+
+// 📚 CONCEPTO: PROPS
+// Las props son datos que el Layout recibe cuando alguien lo usa.
+// Ejemplo de uso: <Layout title="Inicio" description="Bienvenido" />
+// Astro.props es el objeto que contiene todos esos valores.
+
+interface Props {
+  title: string;
+  description?: string; // El ? significa que es OPCIONAL
+}
+
+// Destructuramos las props con un valor por defecto para description
+const {
+  title,
+  description = "Barbería El Filo — Cortes de calidad en tu ciudad",
+} = Astro.props;
+---
+
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <!-- SEO: El título y descripción cambian según la página -->
+    <!-- Nota cómo usamos {title} — las llaves {} evalúan JavaScript en el HTML -->
+    <title>{title} | Barbería El Filo</title>
+    <meta name="description" content={description} />
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+
+    <!-- Google Fonts: Montserrat para títulos, Inter para texto -->
+    <!-- 📚 CONCEPTO: Cargamos fuentes externas aquí en el <head>
+         porque este layout envuelve TODAS las páginas.
+         Solo necesitamos escribirlo UNA vez. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;900&family=Inter:wght@300;400;500&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+
+  <body>
+    <!-- 📚 CONCEPTO: <slot />
+         Este es el "agujero" donde entra el contenido de cada página.
+         Cualquier cosa que pongas dentro de <Layout>...</Layout>
+         aparecerá exactamente aquí. -->
+    <slot />
+  </body>
+</html>
+
+<style is:global>
+  /*
+   * 📚 CONCEPTO: is:global
+   * Por defecto, los estilos en Astro tienen "scoped" automático —
+   * solo afectan al componente donde están escritos.
+   * Con is:global le dices: "aplica esto a TODO el documento".
+   * Úsalo con cuidado, solo para estilos base/reset.
+   */
+
+  /* Reset básico: eliminar márgenes y paddings por defecto del navegador */
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  /* Variables CSS: nuestra paleta de colores para la barbería */
+  /* 📚 CONCEPTO: Variables CSS (Custom Properties)
+     Defines los colores UNA vez aquí y los reutilizas en todo el proyecto.
+     Si el cliente cambia de color, solo editas esta línea. */
+  :root {
+    --color-negro: #0a0a0a;
+    --color-carbon: #1a1a1a;
+    --color-gris-oscuro: #2a2a2a;
+    --color-dorado: #c9a84c;
+    --color-dorado-claro: #e8c96a;
+    --color-blanco: #f5f5f5;
+    --color-blanco-puro: #ffffff;
+    --color-gris-texto: #a0a0a0;
+
+    --fuente-titulo: "Montserrat", sans-serif;
+    --fuente-texto: "Inter", sans-serif;
+  }
+
+  html {
+    scroll-behavior: smooth; /* Scroll suave al hacer clic en links de ancla */
+  }
+
+  body {
+    background-color: #0a0a0a; /* Negro puro — sin mezclas */
+    color: #f5f5f5;
+    font-family: var(--fuente-texto);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Asegurar que imágenes no se desborden de su contenedor */
+  img {
+    max-width: 100%;
+    height: auto;
+    display: block;
+  }
+</style>

@@ -1,0 +1,406 @@
+---
+// ============================================================
+// 📚 CONCEPTO: DATOS DE IMÁGENES COMO ARRAY TIPADO
+//
+// Igual que con los servicios y planes: definimos los datos
+// con una interface y los iteramos con .map().
+//
+// Para las imágenes en Astro hay dos opciones:
+// 1. /public/galeria/foto.jpg → URL directa, sin optimización
+// 2. import en src/assets/   → Astro optimiza (comprime, WebP, etc.)
+//
+// Usamos la opción 1 (public/) porque es más simple para empezar.
+// En proyectos de producción se recomienda la opción 2.
+// ============================================================
+
+interface FotoGaleria {
+  src: string;    // Ruta de la imagen (relativa a /public)
+  alt: string;    // Texto alternativo — obligatorio para SEO y accesibilidad
+  categoria: string;
+  ancho?: "normal" | "ancho"; // Para variar el tamaño en el grid
+}
+
+// 📸 INSTRUCCIONES PARA AGREGAR TUS FOTOS:
+// 1. Crea la carpeta: public/galeria/
+// 2. Copia tus fotos ahí con nombres descriptivos (sin espacios)
+//    Ejemplo: public/galeria/corte-clasico-01.jpg
+// 3. Actualiza el array de abajo con las rutas correctas
+//
+// Mientras no tengas fotos, se muestran placeholders con el color de la marca.
+
+const fotos: FotoGaleria[] = [
+  { src: "/galeria/imagen1.jpg", alt: "Corte clásico detallado", categoria: "Cortes", ancho: "ancho" },
+  { src: "/galeria/imagen2.jpg", alt: "Diseño de barba", categoria: "Barba" },
+  { src: "/galeria/imagen3.jpg", alt: "Corte moderno", categoria: "Cortes" },
+  { src: "/galeria/imagen4.jpg", alt: "Afeitado tradicional", categoria: "Afeitado", ancho: "ancho" },
+  { src: "/galeria/imagen5.jpg", alt: "Detalle de instalaciones", categoria: "Local" },
+  { src: "/galeria/imagen6.jpg", alt: "Perfilado preciso", categoria: "Cortes" },
+  { src: "/galeria/imagen7.jpg", alt: "Ritual de barba", categoria: "Barba", ancho: "ancho" },
+  { src: "/galeria/imagen8.jpg", alt: "Estilo fresco", categoria: "Cortes" },
+  { src: "/galeria/imagen9.jpg", alt: "Ambiente de la barbería", categoria: "Local" },
+];
+
+// Extraemos las categorías únicas para los filtros
+// Set elimina duplicados; Array.from lo convierte a array
+const categorias: string[] = ["Todos", ...Array.from(new Set(fotos.map(f => f.categoria)))];
+---
+
+<section class="galeria" id="galeria">
+
+  <div class="seccion-header">
+    <span class="seccion-label">Nuestro trabajo</span>
+    <h2 class="seccion-titulo">Galería</h2>
+    <p class="seccion-subtitulo">
+      Cada corte es una obra. Así luce el trabajo de nuestros maestros barberos.
+    </p>
+  </div>
+
+  <!-- Filtros de categoría -->
+  <div class="galeria-filtros" id="galeria-filtros">
+    {categorias.map((cat) => (
+      <button
+        class:list={['filtro-btn', { 'filtro-activo': cat === 'Todos' }]}
+        data-categoria={cat}
+      >
+        {cat}
+      </button>
+    ))}
+  </div>
+
+  <!-- Grid de fotos -->
+  <div class="galeria-grid" id="galeria-grid">
+    {fotos.map((foto, index) => (
+      <div
+        class:list={['galeria-item', { 'item-ancho': foto.ancho === 'ancho' }]}
+        data-categoria={foto.categoria}
+        data-index={index}
+      >
+        <!-- Overlay con info al hacer hover -->
+        <div class="item-overlay">
+          <span class="item-categoria">{foto.categoria}</span>
+          <p class="item-alt">{foto.alt}</p>
+        </div>
+
+        <!--
+          📚 CONCEPTO: <img> con atributos SEO
+          
+          src   → ruta de la imagen
+          alt   → descripción para Google y lectores de pantalla
+                  Si la imagen no carga, el alt se muestra como texto.
+                  Google indexa el alt para búsquedas de imágenes.
+          loading="lazy" → carga la imagen solo cuando está cerca
+                           del viewport. Mejora el tiempo de carga inicial.
+          decoding="async" → el browser decodifica la imagen en background.
+        -->
+        <img
+          src={foto.src}
+          alt={foto.alt}
+          loading="lazy"
+          decoding="async"
+          class="galeria-img"
+          onerror="this.style.display='none'; this.parentElement.querySelector('.placeholder').style.display='flex';"
+        />
+
+        <!-- Placeholder: visible mientras no haya foto real -->
+        <div class="placeholder">
+          <span class="placeholder-icono">✂</span>
+          <span class="placeholder-texto">{foto.alt}</span>
+          <span class="placeholder-hint">Reemplaza con tu foto en<br/><code>public/galeria/foto-{String(index + 1).padStart(2,'0')}.jpg</code></span>
+        </div>
+
+      </div>
+    ))}
+  </div>
+
+  <!-- CTA -->
+  <div class="galeria-cta">
+    <p class="cta-texto">¿Quieres un trabajo como estos?</p>
+    <a href="#contacto" class="btn-outline">Reserva tu cita</a>
+  </div>
+
+</section>
+
+<!-- Lógica de filtrado con JavaScript en el browser -->
+<script>
+  const filtros = document.querySelectorAll<HTMLButtonElement>(".filtro-btn");
+  const items = document.querySelectorAll<HTMLElement>(".galeria-item");
+
+  filtros.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const categoria = btn.dataset.categoria ?? "Todos";
+
+      // Actualizar botón activo
+      filtros.forEach((b) => b.classList.remove("filtro-activo"));
+      btn.classList.add("filtro-activo");
+
+      // Mostrar/ocultar items con animación
+      items.forEach((item) => {
+        const itemCat = item.dataset.categoria ?? "";
+        const visible = categoria === "Todos" || itemCat === categoria;
+
+        if (visible) {
+          item.style.display = "block";
+          // Pequeño delay para que la animación se vea
+          requestAnimationFrame(() => {
+            item.style.opacity = "1";
+            item.style.transform = "scale(1)";
+          });
+        } else {
+          item.style.opacity = "0";
+          item.style.transform = "scale(0.95)";
+          setTimeout(() => {
+            item.style.display = "none";
+          }, 200);
+        }
+      });
+    });
+  });
+</script>
+
+<style>
+  .galeria {
+    padding: 6rem 1.5rem;
+    max-width: 1200px;
+    margin: 0 auto;
+    border-top: 1px solid rgba(255, 255, 255, 0.06);
+  }
+
+  /* Encabezado reutilizable */
+  .seccion-header {
+    text-align: center;
+    margin-bottom: 2.5rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .seccion-label {
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--color-dorado);
+  }
+
+  .seccion-titulo {
+    font-family: var(--fuente-titulo);
+    font-size: clamp(2rem, 4vw, 3rem);
+    font-weight: 900;
+    color: #ffffff;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+  }
+
+  .seccion-subtitulo {
+    color: #888888;
+    font-size: 1rem;
+    max-width: 480px;
+    line-height: 1.65;
+  }
+
+  /* Botones de filtro */
+  .galeria-filtros {
+    display: flex;
+    gap: 0.5rem;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-bottom: 2.5rem;
+  }
+
+  .filtro-btn {
+    background: none;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    color: #888888;
+    font-family: var(--fuente-texto);
+    font-size: 0.82rem;
+    font-weight: 500;
+    padding: 0.4rem 1rem;
+    border-radius: 2rem;
+    cursor: pointer;
+    transition: border-color 0.2s ease, color 0.2s ease, background-color 0.2s ease;
+    letter-spacing: 0.03em;
+  }
+
+  .filtro-btn:hover {
+    border-color: rgba(201, 168, 76, 0.3);
+    color: #cccccc;
+  }
+
+  .filtro-activo {
+    background-color: var(--color-dorado);
+    border-color: var(--color-dorado);
+    color: #0a0a0a !important;
+    font-weight: 700;
+  }
+
+  /* ============================================================
+   * GRID DE GALERÍA — CSS Grid con áreas irregulares
+   *
+   * grid-auto-rows: 220px → cada fila tiene 220px de altura.
+   * Las fotos "anchas" usan grid-column: span 2 para ocupar
+   * el doble de ancho, creando un layout tipo masonry simple.
+   * ============================================================ */
+  .galeria-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    grid-auto-rows: 240px;
+    gap: 0.875rem;
+  }
+
+  /* Item estándar */
+  .galeria-item {
+    position: relative;
+    overflow: hidden;
+    border-radius: 0.5rem;
+    background-color: #111111;
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    cursor: pointer;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+  }
+
+  /* Item ancho: ocupa 2 columnas */
+  .item-ancho {
+    grid-column: span 2;
+  }
+
+  /* La imagen ocupa todo el espacio del contenedor */
+  .galeria-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover; /* Recorta para llenar sin deformar */
+    transition: transform 0.4s ease;
+    display: block;
+  }
+
+  /* Zoom sutil al hacer hover */
+  .galeria-item:hover .galeria-img {
+    transform: scale(1.04);
+  }
+
+  /* Overlay de información al hacer hover */
+  .item-overlay {
+    position: absolute;
+    inset: 0;
+    background-color: rgba(10, 10, 10, 0.75);
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: flex-end;
+    padding: 1.25rem;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+    gap: 0.3rem;
+  }
+
+  .galeria-item:hover .item-overlay {
+    opacity: 1;
+  }
+
+  .item-categoria {
+    font-size: 0.65rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--color-dorado);
+  }
+
+  .item-alt {
+    font-size: 0.875rem;
+    color: #ffffff;
+    font-weight: 500;
+    line-height: 1.3;
+  }
+
+  /* Placeholder cuando no hay imagen */
+  .placeholder {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    width: 100%;
+    height: 100%;
+    padding: 1.5rem;
+    text-align: center;
+    background-color: #111111;
+  }
+
+  .placeholder-icono {
+    font-size: 1.5rem;
+    color: rgba(201, 168, 76, 0.3);
+  }
+
+  .placeholder-texto {
+    font-size: 0.8rem;
+    color: #555555;
+    font-weight: 500;
+  }
+
+  .placeholder-hint {
+    font-size: 0.68rem;
+    color: #333333;
+    line-height: 1.5;
+  }
+
+  .placeholder-hint code {
+    font-size: 0.65rem;
+    color: var(--color-dorado);
+    opacity: 0.6;
+    background: rgba(201, 168, 76, 0.08);
+    padding: 0.1rem 0.3rem;
+    border-radius: 0.2rem;
+  }
+
+  /* CTA */
+  .galeria-cta {
+    margin-top: 2.5rem;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .cta-texto {
+    color: #888888;
+    font-size: 0.9rem;
+  }
+
+  .btn-outline {
+    display: inline-flex;
+    align-items: center;
+    color: #ffffff;
+    text-decoration: none;
+    font-size: 0.9rem;
+    font-weight: 500;
+    padding: 0.75rem 1.5rem;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 0.375rem;
+    transition: border-color 0.2s ease, color 0.2s ease;
+  }
+
+  .btn-outline:hover {
+    border-color: rgba(201, 168, 76, 0.5);
+    color: var(--color-dorado);
+  }
+
+  /* Responsive */
+  @media (max-width: 768px) {
+    .galeria-grid {
+      grid-template-columns: repeat(2, 1fr);
+      grid-auto-rows: 180px;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .galeria-grid {
+      grid-template-columns: 1fr;
+      grid-auto-rows: 200px;
+    }
+
+    .item-ancho {
+      grid-column: span 1; /* En móvil no ocupa doble */
+    }
+  }
+</style>

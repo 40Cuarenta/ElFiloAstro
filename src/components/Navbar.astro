@@ -1,0 +1,279 @@
+---
+// ============================================================
+// 📚 CONCEPTO: COMPONENTE SIMPLE (sin props)
+//
+// Este componente no necesita recibir datos de afuera.
+// Es siempre igual en todas las páginas.
+// El frontmatter aquí está vacío — no necesitamos hacer
+// nada en TypeScript antes de renderizar.
+// ============================================================
+
+// Los links del menú como un array de objetos.
+// 📚 Nota: esto se define aquí y no como prop porque
+// la navbar siempre tiene los mismos links.
+// Si cambiara por página, ahí sí lo haríamos prop.
+const navLinks = [
+  { label: "Inicio",    href: "#inicio"    },
+  { label: "Servicios", href: "#servicios" },
+  { label: "Galería",   href: "#galeria"   },
+  { label: "Precios",   href: "#precios"   },
+  { label: "Contacto",  href: "#contacto"  },
+];
+---
+
+<!--
+  📚 CONCEPTO: HTML en Astro
+  Después del cierre del frontmatter (---), escribes HTML normal.
+  La diferencia: puedes usar {variables} de JavaScript dentro.
+-->
+<nav class="navbar" id="navbar">
+  <div class="navbar-container">
+
+    <!-- Logo de la barbería -->
+    <a href="#inicio" class="navbar-logo">
+      <span class="logo-icono">✂</span>
+      <span class="logo-texto">El <strong>Filo</strong></span>
+    </a>
+
+    <!-- Links de navegación -->
+    <!-- 📚 CONCEPTO: .map() en templates
+         Así como en React, usas JavaScript dentro de {}
+         para generar HTML dinámicamente desde un array.
+         Cada item del array genera un <li> -->
+    <ul class="navbar-links" id="navbar-links">
+      {
+        navLinks.map((link) => (
+          <li>
+            <a href={link.href} class="nav-link">
+              {link.label}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+
+    <!-- Botón de WhatsApp (visible en desktop) -->
+    <a
+      href="https://wa.me/1234567890"
+      target="_blank"
+      rel="noopener noreferrer"
+      class="btn-whatsapp-nav"
+    >
+      📱 WhatsApp
+    </a>
+
+    <!-- Botón hamburguesa para móvil -->
+    <!-- El id="menu-toggle" lo usaremos con JS más adelante -->
+    <button class="menu-toggle" id="menu-toggle" aria-label="Abrir menú">
+      <span></span>
+      <span></span>
+      <span></span>
+    </button>
+
+  </div>
+</nav>
+
+<!--
+  📚 CONCEPTO: <script> en Astro
+  El <script> aquí SÍ va al navegador (a diferencia del frontmatter).
+  Úsalo para interactividad básica: toggles, eventos, animaciones simples.
+  Astro lo procesa con TypeScript automáticamente.
+-->
+<script>
+  // Lógica para el menú hamburguesa en móvil
+  const toggle = document.getElementById("menu-toggle");
+  const links = document.getElementById("navbar-links");
+
+  toggle?.addEventListener("click", () => {
+    links?.classList.toggle("is-open");
+    toggle.classList.toggle("is-active");
+  });
+
+  // Cerrar menú al hacer clic en un link
+  document.querySelectorAll(".nav-link").forEach((link) => {
+    link.addEventListener("click", () => {
+      links?.classList.remove("is-open");
+      toggle?.classList.remove("is-active");
+    });
+  });
+
+  // Añadir sombra a la navbar al hacer scroll
+  window.addEventListener("scroll", () => {
+    const navbar = document.getElementById("navbar");
+    if (window.scrollY > 50) {
+      navbar?.classList.add("scrolled");
+    } else {
+      navbar?.classList.remove("scrolled");
+    }
+  });
+</script>
+
+<style>
+  /*
+   * 📚 CONCEPTO: Estilos con "scope" automático
+   * Estos estilos SOLO afectan a este componente Navbar.
+   * Astro añade automáticamente un atributo único (ej: data-astro-cid-xyz)
+   * a cada elemento para aislarlos. No tienes que hacer nada especial.
+   * Esto evita que tu .navbar-logo afecte a otro componente
+   * que también tenga una clase .logo.
+   */
+
+  .navbar {
+    position: fixed; /* Fija la navbar arriba mientras scrolleas */
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 100; /* Encima de todo lo demás */
+    padding: 1rem 0;
+    transition: background-color 0.3s ease, box-shadow 0.3s ease;
+  }
+
+  /* Clase que se agrega con JS al hacer scroll */
+  .navbar.scrolled {
+    background-color: rgba(10, 10, 10, 0.95);
+    backdrop-filter: blur(10px);
+    box-shadow: 0 2px 20px rgba(201, 168, 76, 0.15);
+  }
+
+  .navbar-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 1.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 2rem;
+  }
+
+  /* Logo */
+  .navbar-logo {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    text-decoration: none;
+    color: var(--color-blanco);
+    font-family: var(--fuente-titulo);
+    font-size: 1.4rem;
+    letter-spacing: 0.05em;
+  }
+
+  .logo-icono {
+    font-size: 1.5rem;
+    color: var(--color-dorado);
+  }
+
+  .logo-texto strong {
+    color: var(--color-dorado);
+  }
+
+  /* Links de navegación */
+  .navbar-links {
+    display: flex;
+    list-style: none;
+    gap: 0.25rem;
+  }
+
+  .nav-link {
+    text-decoration: none;
+    color: var(--color-gris-texto);
+    font-size: 0.9rem;
+    font-weight: 500;
+    padding: 0.5rem 0.75rem;
+    border-radius: 0.5rem;
+    transition: color 0.2s ease, background-color 0.2s ease;
+    letter-spacing: 0.03em;
+  }
+
+  .nav-link:hover {
+    color: var(--color-dorado);
+    background-color: rgba(201, 168, 76, 0.08);
+  }
+
+  /* Botón de WhatsApp en desktop */
+  .btn-whatsapp-nav {
+    text-decoration: none;
+    background-color: var(--color-dorado);
+    color: var(--color-negro);
+    font-weight: 700;
+    font-size: 0.85rem;
+    padding: 0.55rem 1.1rem;
+    border-radius: 2rem;
+    transition: background-color 0.2s ease, transform 0.2s ease;
+    white-space: nowrap;
+    font-family: var(--fuente-titulo);
+  }
+
+  .btn-whatsapp-nav:hover {
+    background-color: var(--color-dorado-claro);
+    transform: translateY(-1px);
+  }
+
+  /* Botón hamburguesa */
+  .menu-toggle {
+    display: none; /* Oculto en desktop */
+    flex-direction: column;
+    gap: 5px;
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 0.25rem;
+  }
+
+  .menu-toggle span {
+    display: block;
+    width: 24px;
+    height: 2px;
+    background-color: var(--color-blanco);
+    border-radius: 2px;
+    transition: transform 0.3s ease, opacity 0.3s ease;
+  }
+
+  /* Animación del botón hamburguesa cuando está activo */
+  .menu-toggle.is-active span:nth-child(1) {
+    transform: translateY(7px) rotate(45deg);
+  }
+  .menu-toggle.is-active span:nth-child(2) {
+    opacity: 0;
+  }
+  .menu-toggle.is-active span:nth-child(3) {
+    transform: translateY(-7px) rotate(-45deg);
+  }
+
+  /* =========================================
+   * RESPONSIVE: Móvil (pantallas pequeñas)
+   * @media query: aplica estilos SOLO cuando
+   * el ancho de pantalla es menor a 768px
+   * ========================================= */
+  @media (max-width: 768px) {
+    .btn-whatsapp-nav {
+      display: none; /* Ocultamos el botón de desktop en móvil */
+    }
+
+    .menu-toggle {
+      display: flex; /* Mostramos el botón hamburguesa */
+    }
+
+    /* El menú en móvil se esconde y aparece al hacer clic */
+    .navbar-links {
+      display: none;
+      position: absolute;
+      top: 100%;
+      left: 0;
+      right: 0;
+      flex-direction: column;
+      background-color: var(--color-carbon);
+      padding: 1rem;
+      gap: 0.25rem;
+      border-bottom: 1px solid rgba(201, 168, 76, 0.2);
+    }
+
+    .navbar-links.is-open {
+      display: flex;
+    }
+
+    .nav-link {
+      padding: 0.75rem 1rem;
+      border-radius: 0.5rem;
+    }
+  }
+</style>
